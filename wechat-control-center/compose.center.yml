@@ -1,0 +1,21 @@
+name: wc-center
+services:
+  center:
+    image: wechat-control:local
+    build: .
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      WC_ROLE: center
+      WC_PORT: ${WC_PORT:-8766}
+      WC_HOST: ${WC_HOST:-127.0.0.1}
+    ports:
+      - "${WC_HOST:-127.0.0.1}:${WC_PORT:-8766}:8766"
+    volumes:
+      - center-data:/app/data
+volumes:
+  center-data:

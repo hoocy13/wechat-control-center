@@ -1,0 +1,15 @@
+*
+!wheels/
+!wheels/*.whl
+!static/
+!static/*.js
+!static/*.html
+!static/*.css
+!deploy/
+!deploy/group.py
+!deploy/requirements.txt
+!server.py
+!store.py
+!notify.py
+!bridge.py
+!entry.py

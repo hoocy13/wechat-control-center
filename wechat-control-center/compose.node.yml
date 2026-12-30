@@ -1,0 +1,63 @@
+name: wc-node
+services:
+  prepare:
+    image: wechat-control:local
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${WC_SECRETS:-./data/linux}:/input:ro
+      - secrets:/app/data
+    command:
+      - python
+      - -c
+      - |
+        import os,pathlib
+        os.umask(0o077)
+        for n in ('wx.token','node.key','center.pem'):
+          p=pathlib.Path('/app/data')/n
+          p.write_bytes((pathlib.Path('/input')/n).read_bytes())
+          p.chmod(0o600)
+  hub:
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    image: ghcr.io/thisnick/agent-wechat-native@sha256:f586ede5e93dec61da5c1139aa36c3562e498dfa86e5232410bbcb13f3c5adb0
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    restart: unless-stopped
+    volumes:
+      - hub-data:/var/lib/agent-wechat
+      - scratch:/var/cache/agent-wechat
+      - ./deploy/hub.toml:/etc/agent-wechat/server/config.toml:ro
+      - secrets:/run/secrets:ro
+  node:
+    image: wechat-control:local
+    build: .
+    init: true
+    restart: unless-stopped
+    network_mode: service:hub
+    depends_on: [hub]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      WC_ROLE: node
+      WC_CENTER: ${WC_CENTER:?Set center HTTPS address}
+      WC_NODE_FILE: /run/secrets/node.key
+      WC_CA: /run/secrets/center.pem
+    volumes:
+      - node-data:/app/data
+      - secrets:/run/secrets:ro
+
+
+volumes:
+  secrets:
+  hub-data:
+  scratch:
+  node-data:
