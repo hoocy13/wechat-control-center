@@ -4,7 +4,7 @@
 
 ## 构建
 
-解压后进入项目根目录。首次构建需联网拉取基础镜像，Python 依赖按锁定版本在线安装。
+从仓库根目录进入 wechat-control-center 子目录。首次构建需联网拉取基础镜像，Python 依赖按锁定版本在线安装。
 
     docker build -t wechat-control:local .
 
